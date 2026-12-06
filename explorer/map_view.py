@@ -12,7 +12,7 @@ CATEGORY_COLORS = {
 
 
 def build_map(itin: Itinerary, all_attractions=None) -> folium.Map:
-    m = folium.Map(location=[itin.start_lat, itin.start_lon], zoom_start=14, tiles="cartodbpositron")
+    m = folium.Map(location=[itin.start_lat, itin.start_lon], zoom_start=14, tiles="OpenStreetMap")
 
     # faint grey dots for attractions that were not picked
     if all_attractions is not None:
