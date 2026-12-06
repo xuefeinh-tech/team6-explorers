@@ -47,7 +47,7 @@ with st.sidebar:
                           format_func=lambda x: {"astar": "A*", "dijkstra": "Dijkstra"}[x], horizontal=True)
         max_candidates = st.slider("Candidate attractions", 3, 15, 8)
 
-    go = st.button("Plan my trip", type="primary", use_container_width=True)
+    go = st.button("Plan my trip", type="primary", width="stretch")
 
 # ---------------- run the pipeline ----------------
 if go or "itin" not in st.session_state:
@@ -72,11 +72,11 @@ c2.metric("Total time", f"{itin.total_min / 60:.1f} h")
 c3.metric("Distance", f"{itin.total_distance_m / 1000:.2f} km")
 c4.metric("Finish at", fmt_clock(hhmm, itin.total_min))
 
-left, right = st.columns([3, 2])
-with left:
-    components.html(build_map(itin, df)._repr_html_(), height=560)
+# Map across the full width, then schedule and routing stats below it.
+components.html(build_map(itin, df)._repr_html_(), height=520)
 
-with right:
+left, right = st.columns([3, 1])
+with left:
     st.subheader("Schedule")
     if itin.stops:
         rows = []
@@ -87,18 +87,20 @@ with right:
                 "Arrive": fmt_clock(hhmm, s.arrive_min), "Leave": fmt_clock(hhmm, s.depart_min),
                 "Travel": f"{leg.travel_min:.0f} min",
             })
-        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
     else:
         st.write("Nothing fits yet — adjust the settings on the left.")
 
+with right:
     st.subheader("Routing stats")
     rs = itin.routing_stats
     st.write(
-        f"Algorithm: **{'A*' if rs.get('method') == 'astar' else 'Dijkstra'}** · "
+        f"Algorithm: **{'A*' if rs.get('method') == 'astar' else 'Dijkstra'}**  \n"
         f"Road graph: **{'yes' if rs.get('road_graph') else 'no'}**  \n"
-        f"Path queries: {rs.get('queries', 0)} · Nodes visited: {rs.get('nodes_visited', 0):,} · "
+        f"Path queries: {rs.get('queries', 0)}  \n"
+        f"Nodes visited: {rs.get('nodes_visited', 0):,}  \n"
         f"Time: {rs.get('runtime_ms', 0):.1f} ms"
     )
 
 with st.expander("All attractions"):
-    st.dataframe(df, hide_index=True, use_container_width=True)
+    st.dataframe(df, hide_index=True, width="stretch")

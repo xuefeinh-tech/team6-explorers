@@ -104,7 +104,13 @@ def plan_trip(
 
     df = api.load_attractions()
     scored = api.score_attractions(df, interests, start_lat, start_lon)
-    cand = scored[scored["name"] != start_name].head(max_candidates)
+    scored = scored[scored["name"] != start_name]
+    # Interests act as a filter: only places in the chosen categories are
+    # candidates. With no interests chosen, every category is allowed.
+    wanted = {i.strip().lower() for i in interests}
+    if wanted:
+        scored = scored[scored["category"].astype(str).str.strip().str.lower().isin(wanted)]
+    cand = scored.head(max_candidates)
 
     if mode not in _graph_cache:
         _graph_cache[mode] = api.load_graph(mode)
@@ -149,7 +155,9 @@ def plan_trip(
             itin.notes.append(f"Using placeholder for '{part}' (explorer/{part}.py not found yet).")
     if G is None:
         itin.notes.append("No road network loaded: distances are straight-line x 1.3.")
-    if not order:
+    if wanted and cand.empty:
+        itin.notes.append("No attractions match the selected interests.")
+    elif not order:
         itin.notes.append("No attraction fits this time budget. Try more time or a faster travel mode.")
     return itin
 
